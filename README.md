@@ -19,6 +19,8 @@ Wait until the data is fetched and enjoy the graph! :smile:
 
 If you like to embed the resulted graph, just click <kbd>Embed</kbd> and copy the embed code in your page.
 
+To use the graph in Markdown files (e.g. your GitHub profile README), click <kbd>Download image</kbd> to save it as a PNG image, add it to your repository and reference it like `![My languages](path/to/image.png)`.
+
 Also, you can share the graph on Twitter, Facebook and Google Plus.
 
 ## :question: Get Help

@@ -133,6 +133,67 @@
 
         check();
 
+        /**
+         * downloadImage
+         * Exports the rendered chart as a PNG image, so it can be added
+         * to places where iframes are not supported (e.g. Markdown files).
+         *
+         * @name downloadImage
+         * @function
+         * @return {undefined}
+         */
+        function downloadImage() {
+            var frameDoc = iframe.contentDocument
+              , svg = frameDoc && frameDoc.querySelector("#pieChart svg")
+              ;
+
+            if (!svg) {
+                return alert("Please wait until the chart is loaded.");
+            }
+
+            var width = +svg.getAttribute("width")
+              , height = +svg.getAttribute("height")
+              , clone = svg.cloneNode(true)
+              , bg = document.createElementNS("http://www.w3.org/2000/svg", "rect")
+              ;
+
+            // White background and an explicit font, since the page styles
+            // are not applied when the SVG is rendered as an image
+            bg.setAttribute("width", "100%");
+            bg.setAttribute("height", "100%");
+            bg.setAttribute("fill", "#fff");
+            clone.insertBefore(bg, clone.firstChild);
+            clone.setAttribute("font-family", "Oswald, Helvetica, Arial, sans-serif");
+
+            var svgUrl = URL.createObjectURL(new Blob([
+                new XMLSerializer().serializeToString(clone)
+            ], { type: "image/svg+xml;charset=utf-8" }));
+
+            var img = new Image();
+            img.onload = function () {
+                var scale = 2
+                  , canvas = document.createElement("canvas")
+                  ;
+                canvas.width = width * scale;
+                canvas.height = height * scale;
+                var ctx = canvas.getContext("2d");
+                ctx.scale(scale, scale);
+                ctx.drawImage(img, 0, 0, width, height);
+                URL.revokeObjectURL(svgUrl);
+
+                var user = (input.value || Url.queryString("user") || "github").replace(/^@/, "").replace(/[^\w.-]/g, "_");
+                var a = document.createElement("a");
+                a.download = user + "-languages.png";
+                a.href = canvas.toDataURL("image/png");
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+            };
+            img.src = svgUrl;
+        }
+
+        qs(".download-image").addEventListener("click", downloadImage);
+
         // Popups
         document.addEventListener("click", function popupStartListener(event) {
             var target = event.target;
